@@ -1,4 +1,5 @@
 import pulp
+from ortools.sat.python import cp_model
 
 # -----------------------------
 # Grid
@@ -38,6 +39,66 @@ def unique_rotations(shape):
 
 # rotations = [unique_rotations(s) for s in shapes]
 
+
+from ortools.sat.python import cp_model
+
+
+def feas(W, L, rotations, tile_count):
+    model = cp_model.CpModel()
+    x = {}
+
+    T = len(tile_count)
+
+    # ------------------------------------
+    # Placement variables
+    # ------------------------------------
+    for t in range(T):
+        for i in range(tile_count[t]):
+            for r, shape in enumerate(rotations[t]):
+                for px in range(W):
+                    for py in range(L):
+                        if all(px + dx < W and py + dy < L for dx, dy in shape):
+                            x[t,i,r,px,py] = model.NewBoolVar(
+                                f"x_{t}_{i}_{r}_{px}_{py}"
+                            )
+
+    # ------------------------------------
+    # Each tile used exactly once
+    # ------------------------------------
+    for t in range(T):
+        for i in range(tile_count[t]):
+            model.AddExactlyOne(
+                x[t,i,r,px,py]
+                for (tt,ii,r,px,py) in x
+                if tt == t and ii == i
+            )
+
+    # ------------------------------------
+    # No overlap
+    # ------------------------------------
+    cell_cover = {(cx,cy): [] for cx in range(W) for cy in range(L)}
+
+    for (t,i,r,px,py), var in x.items():
+        for dx, dy in rotations[t][r]:
+            cell_cover[px + dx, py + dy].append(var)
+
+    for vars_ in cell_cover.values():
+        if vars_:
+            model.AddAtMostOne(vars_)
+
+    # ------------------------------------
+    # Solve
+    # ------------------------------------
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = 80
+    solver.parameters.num_search_workers = 16
+
+    status = solver.Solve(model)
+    print(status)
+    return status in (cp_model.FEASIBLE, cp_model.OPTIMAL)
+
+
+    
 def feasibility(W: int, L: int, shapes: list[tuple[int, int]], rotations: list[list[int]], 
                 tile_count: list[int]):
     # -----------------------------
@@ -83,5 +144,6 @@ def feasibility(W: int, L: int, shapes: list[tuple[int, int]], rotations: list[l
     # -----------------------------
     # Solve
     # -----------------------------
-    model.solve(pulp.PULP_CBC_CMD(msg=0))
+    res = model.solve(pulp.PULP_CBC_CMD(msg=0))
     print("Status:", pulp.LpStatus[model.status])
+    return res
