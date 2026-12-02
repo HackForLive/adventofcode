@@ -24,9 +24,13 @@ def solve_2(p: Path):
     return top3_key_product(p, ascending=True)
 
 if __name__ == '__main__':
-    assert solve_1(p=t_f) == 186276
-    assert solve_1(p=in_f) == 65837772
-
-    assert solve_2(p=t_f) == 193050
-    assert solve_2(p=in_f) == 49776384
+    cases = [
+        (solve_1, t_f, 186276),
+        (solve_1, in_f, 65837772),
+        (solve_2, t_f, 193050),
+        (solve_2, in_f, 49776384),
+    ]
+    for solver, path, expected in cases:
+        got = solver(p=path)
+        assert got == expected, f"{solver.__name__}({path.name}): got {got}, expected {expected}"
     print("All passed!")
