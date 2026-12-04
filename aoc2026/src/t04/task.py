@@ -4,6 +4,7 @@ from aoc.performance import timer_decorator
 
 curr_dir = Path(__file__).parent
 t_f = curr_dir / 'test.txt'
+t_f2 = curr_dir / 'test_2.txt'
 in_f = curr_dir / 'in.txt'
 
 
@@ -51,7 +52,8 @@ def solve_1(p: Path):
 @timer_decorator
 def solve_2(p: Path):
     with open(p, 'r', encoding='utf8') as f:
-        return sum(get_shortest_subs(line=l.strip()) for l in f)
+        line=''.join([l.strip() for l in f])
+        return get_shortest_subs(line=line.strip())
 
 
 
@@ -60,8 +62,8 @@ if __name__ == '__main__':
         # 16 (3 + 2 + 5 + 4 + 1 + 1)
         (solve_1, t_f, 16),
         (solve_1, in_f, 8101),
-        # (solve_2, t_f, 32),
-        # (solve_2, in_f, 5539),
+        (solve_2, t_f2, 16),
+        (solve_2, in_f, 1628),
     ]
     for solver, path, expected in cases:
         got = solver(p=path)
