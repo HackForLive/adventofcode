@@ -1,3 +1,5 @@
+import pytest
+
 from task import get_quantum_point, in_f, propagate_points
 
 # N and B can only be found together:
@@ -13,9 +15,9 @@ def test_one_at_a_time_stalls_on_cycle():
     assert set(propagate_points(CYCLE)) == {'A'}
 
 
-def test_gaussian_elimination_solves_cycle():
-    assert get_quantum_point(CYCLE, 'B') == '-4,-12'
-    assert get_quantum_point(CYCLE, 'N') == '-2,-6'
+@pytest.mark.parametrize('target, expected', [('B', '-4,-12'), ('N', '-2,-6')])
+def test_gaussian_elimination_solves_cycle(target, expected):
+    assert get_quantum_point(CYCLE, target) == expected
 
 
 def test_input_needs_gaussian_elimination():
@@ -26,26 +28,10 @@ def test_input_needs_gaussian_elimination():
     assert get_quantum_point(lines, 'X') == '12187,14041'
 
 
-def test_undetermined_point_raises():
-    try:
-        get_quantum_point(['N is +1,+1 from M'], 'N')
-    except ValueError as e:
-        assert 'not determined' in str(e)
-    else:
-        raise AssertionError('expected ValueError')
-
-
-def test_contradiction_raises():
-    try:
-        get_quantum_point(['A is at 1,1', 'A is at 2,2'], 'A')
-    except ValueError as e:
-        assert 'contradicting' in str(e)
-    else:
-        raise AssertionError('expected ValueError')
-
-
-if __name__ == '__main__':
-    for name, test in list(globals().items()):
-        if name.startswith('test_'):
-            test()
-            print(f'passed: {name}')
+@pytest.mark.parametrize('lines, message', [
+    (['N is +1,+1 from M'], 'not determined'),
+    (['A is at 1,1', 'A is at 2,2'], 'contradicting'),
+])
+def test_unsolvable_input_raises(lines, message):
+    with pytest.raises(ValueError, match=message):
+        get_quantum_point(lines, lines[0].split()[0])
