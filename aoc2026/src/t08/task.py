@@ -1,6 +1,5 @@
 import math
 from pathlib import Path
-from math import sqrt
 
 from aoc.performance import timer_decorator
 
@@ -12,10 +11,14 @@ in_f = curr_dir / 'in.txt'
 def get_idx(number: int, base_len: int) -> int:
     if number < base_len:
         return number
-    # quadratic formula
-    d = math.ceil((-1 + sqrt(1 + 8*(number-base_len+1))) / 2)
+    # position counted from the end of the seed
+    m = number - base_len + 1
+    # float version, off by one for huge numbers:
+    # d = math.ceil((-1 + sqrt(1 + 8*(number-base_len+1))) / 2)
+    # quadratic formula, integers only
+    d = (math.isqrt(8*m - 7) + 1) // 2
     # index based
-    s = number - (d*(d-1))//2 - (base_len-1)
+    s = m - (d*(d-1))//2
 
     return get_idx(number=d-1 + (d-s), base_len=base_len)
 

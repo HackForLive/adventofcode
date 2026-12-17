@@ -9,3 +9,4 @@ attrs
 ortools
 pulp
 scipy
+mkdocs-material>=9,<10

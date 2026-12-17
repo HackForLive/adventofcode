@@ -9,3 +9,6 @@ venv/**
 
 # do not upload inputs
 in.txt
+
+# mkdocs build output
+site/
